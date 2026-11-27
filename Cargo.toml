@@ -2,30 +2,44 @@
 name = "mat-rs"
 version = "0.1.0"
 edition = "2024"
-description = "Lightweight Rust companion CLI for mobile-agent-testers: persona matrix, pure-Rust artifact decryptor, summarizer, native ECR trace-to-Maestro compiler, and local dashboard server."
+description = "Fast single-binary Rust companion for mobile-agent-testers: native RSA/AES artifact decryptor, ECR-to-Maestro compiler, persona matrix engine, and local dashboard."
 license = "MIT"
+repository = "https://github.com/girnarholdings/mat-rs"
+keywords = ["mobile-testing", "maestro", "android", "ios", "cli"]
+categories = ["command-line-utilities", "development-tools::testing"]
 
 [dependencies]
 aes = "0.9"
 anyhow = "1"
 cbc = { version = "0.2", features = ["alloc"] }
-chrono = { version = "0.4", features = ["serde"] }
-clap = { version = "4", features = ["derive"] }
-flate2 = "1"
+chrono = { version = "0.4", default-features = false, features = ["now", "std"] }
+clap = { version = "4", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 hmac = "0.13"
-pbkdf2 = { version = "0.13", features = ["hmac"] }
-quick-xml = "0.42"
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
+quick-xml = { version = "0.42", default-features = false }
 rand = "0.10"
-regex = "1"
+regex = { version = "1", default-features = false, features = ["std", "perf", "unicode-perl"] }
 rsa = { version = "0.10", features = ["sha1"] }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde = { version = "1", default-features = false, features = ["derive", "std"] }
+serde_json = { version = "1", default-features = false, features = ["std"] }
 serde_yaml_ng = "0.10"
-sha1 = "0.11"
-sha2 = "0.11"
-tar = "0.4"
-tiny_http = "0.12"
-url = "2"
+sha1 = { version = "0.11", default-features = false }
+sha2 = { version = "0.11", default-features = false }
+tar = { version = "0.4", default-features = false }
+tiny_http = { version = "0.12", default-features = false }
+url = { version = "2", default-features = false }
 
 [dev-dependencies]
 tempfile = "3"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.release-small]
+inherits = "release"
+opt-level = "z"

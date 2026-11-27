@@ -111,11 +111,7 @@ fn value_text(v: Option<&Value>, default: &str) -> String {
             .join(", "),
         Value::Object(_) => v.to_string(),
     };
-    if s.is_empty() {
-        default.to_string()
-    } else {
-        s
-    }
+    if s.is_empty() { default.to_string() } else { s }
 }
 
 fn cell(s: &str) -> String {
@@ -333,7 +329,11 @@ pub fn summarize_run(run_dir: &Path) -> Result<SummaryReport> {
         severity_rank(&a.severity)
             .cmp(&severity_rank(&b.severity))
             .then_with(|| b.personas.len().cmp(&a.personas.len()))
-            .then_with(|| a.title.to_ascii_lowercase().cmp(&b.title.to_ascii_lowercase()))
+            .then_with(|| {
+                a.title
+                    .to_ascii_lowercase()
+                    .cmp(&b.title.to_ascii_lowercase())
+            })
     });
 
     let all_personas: BTreeSet<&str> = findings.iter().map(|f| f.persona.as_str()).collect();
@@ -362,7 +362,10 @@ fn persona_device_info(p: Option<&Persona>) -> (String, String, String) {
     let name = if let Some(n) = &d.name {
         n.clone()
     } else if let Some(sim) = &d.simulator {
-        format!("{sim}, iOS {}", d.ios.map(|i| i.to_string()).unwrap_or_else(|| "?".into()))
+        format!(
+            "{sim}, iOS {}",
+            d.ios.map(|i| i.to_string()).unwrap_or_else(|| "?".into())
+        )
     } else {
         String::new()
     };
@@ -374,7 +377,11 @@ fn persona_device_info(p: Option<&Persona>) -> (String, String, String) {
     (name, p.locale.clone().unwrap_or_default(), size)
 }
 
-pub fn render_markdown(report: &SummaryReport, personas: &[Persona], include_credit: bool) -> String {
+pub fn render_markdown(
+    report: &SummaryReport,
+    personas: &[Persona],
+    include_credit: bool,
+) -> String {
     let by_id: HashMap<&str, &Persona> = personas.iter().map(|p| (p.id.as_str(), p)).collect();
     let mut lines = vec!["# Agent test summary".to_string(), String::new()];
 
@@ -385,20 +392,40 @@ pub fn render_markdown(report: &SummaryReport, personas: &[Persona], include_cre
         if let Some(title) = &report.reproduction_title {
             lines.push(format!("Bug: {}", cell(title)));
         }
-        let yes = report.reproduction.iter().filter(|r| r.result == "yes").count();
-        let no = report.reproduction.iter().filter(|r| r.result == "no").count();
-        let unclear = report.reproduction.iter().filter(|r| r.result == "unclear").count();
+        let yes = report
+            .reproduction
+            .iter()
+            .filter(|r| r.result == "yes")
+            .count();
+        let no = report
+            .reproduction
+            .iter()
+            .filter(|r| r.result == "no")
+            .count();
+        let unclear = report
+            .reproduction
+            .iter()
+            .filter(|r| r.result == "unclear")
+            .count();
         lines.push(format!(
             "Reproduced on {yes} of {} devices, not reproduced on {no}, unclear on {unclear}. Open the evidence screenshots before you trust a row.",
             report.reproduction.len()
         ));
         lines.push(String::new());
-        lines.push("| Reproduced | Persona | Device | Language | Text size | Evidence | Note |".into());
+        lines.push(
+            "| Reproduced | Persona | Device | Language | Text size | Evidence | Note |".into(),
+        );
         lines.push("|---|---|---|---|---|---|---|".into());
         let mut sorted = report.reproduction.clone();
         sorted.sort_by(|a, b| {
-            let ra = RESULTS_ORDER.iter().position(|&x| x == a.result).unwrap_or(9);
-            let rb = RESULTS_ORDER.iter().position(|&x| x == b.result).unwrap_or(9);
+            let ra = RESULTS_ORDER
+                .iter()
+                .position(|&x| x == a.result)
+                .unwrap_or(9);
+            let rb = RESULTS_ORDER
+                .iter()
+                .position(|&x| x == b.result)
+                .unwrap_or(9);
             ra.cmp(&rb).then_with(|| a.persona.cmp(&b.persona))
         });
         for r in sorted {
@@ -421,15 +448,25 @@ pub fn render_markdown(report: &SummaryReport, personas: &[Persona], include_cre
     if has_walk {
         lines.push("## Walkthrough".into());
         lines.push(String::new());
-        let yes = report.walkthrough.iter().filter(|w| w.goal == "yes").count();
-        let partly = report.walkthrough.iter().filter(|w| w.goal == "partly").count();
+        let yes = report
+            .walkthrough
+            .iter()
+            .filter(|w| w.goal == "yes")
+            .count();
+        let partly = report
+            .walkthrough
+            .iter()
+            .filter(|w| w.goal == "partly")
+            .count();
         let no = report.walkthrough.iter().filter(|w| w.goal == "no").count();
         lines.push(format!(
             "Goal reached: yes for {yes}, partly for {partly}, no for {no} of {} personas.",
             report.walkthrough.len()
         ));
         lines.push(String::new());
-        lines.push("| Persona | Device | Language | Text size | Goal reached | Actions | Score |".into());
+        lines.push(
+            "| Persona | Device | Language | Text size | Goal reached | Actions | Score |".into(),
+        );
         lines.push("|---|---|---|---|---|---|---|".into());
         for w in &report.walkthrough {
             let (dev, loc, size) = persona_device_info(by_id.get(w.persona.as_str()).copied());

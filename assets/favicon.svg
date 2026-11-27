@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="mat-rs logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f97316"/>
+      <stop offset="100%" stop-color="#fb923c"/>
+    </linearGradient>
+    <linearGradient id="trace" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded badge -->
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="#334155" stroke-width="2"/>
+  <!-- Stylized mobile device frame -->
+  <rect x="19" y="10" width="26" height="44" rx="5.5" fill="#0b1220" stroke="url(#accent)" stroke-width="2.75"/>
+  <!-- Top speaker notch -->
+  <line x1="28" y1="14.5" x2="36" y2="14.5" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+  <!-- Automated trace + verification checkmark inside screen -->
+  <polyline points="24,33 29.5,38.5 40.5,24.5" fill="none" stroke="url(#trace)" stroke-width="3.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Agent tap target ring -->
+  <circle cx="40.5" cy="24.5" r="2.2" fill="#34d399"/>
+  <!-- Bottom home indicator -->
+  <line x1="28.5" y1="49" x2="35.5" y2="49" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+</svg>

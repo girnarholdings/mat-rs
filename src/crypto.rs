@@ -108,8 +108,8 @@ pub fn openssl_aes256_cbc_encrypt(plaintext: &[u8], passphrase: &[u8]) -> Result
     rand::rng().fill_bytes(&mut salt);
     let (key, iv) = derive_openssl_key_iv(passphrase, &salt);
 
-    let ciphertext = Aes256CbcEnc::new(&key.into(), &iv.into())
-        .encrypt_padded_vec::<Pkcs7>(plaintext);
+    let ciphertext =
+        Aes256CbcEnc::new(&key.into(), &iv.into()).encrypt_padded_vec::<Pkcs7>(plaintext);
 
     let mut out = Vec::with_capacity(16 + ciphertext.len());
     out.extend_from_slice(OPENSSL_SALT_MAGIC);
@@ -143,7 +143,10 @@ pub fn validate_archive_path(path: &Path) -> Result<PathBuf> {
             Component::Normal(part) => clean.push(part),
             Component::CurDir => {}
             Component::ParentDir => {
-                bail!("refusing archive member escaping output directory: {}", path.display());
+                bail!(
+                    "refusing archive member escaping output directory: {}",
+                    path.display()
+                );
             }
             Component::RootDir | Component::Prefix(_) => {
                 bail!("refusing absolute archive member path: {}", path.display());
@@ -228,8 +231,12 @@ pub fn decrypt_and_extract_artifact(
         .with_context(|| format!("failed to read wrapped key {}", key_bin_path.display()))?;
     let passphrase = rsa_oaep_decrypt(&priv_key, &enc_key, digest)?;
 
-    let enc_tgz = fs::read(tgz_enc_path)
-        .with_context(|| format!("failed to read encrypted archive {}", tgz_enc_path.display()))?;
+    let enc_tgz = fs::read(tgz_enc_path).with_context(|| {
+        format!(
+            "failed to read encrypted archive {}",
+            tgz_enc_path.display()
+        )
+    })?;
     let tgz_bytes = openssl_aes256_cbc_decrypt(&enc_tgz, &passphrase)?;
 
     safe_extract_tar_gz(&tgz_bytes[..], out_dir)

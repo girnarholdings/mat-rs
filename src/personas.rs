@@ -103,7 +103,10 @@ pub fn validate_personas(personas: &[Persona]) -> Result<()> {
         if let Some([lat, lon]) = p.geo
             && (!(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon))
         {
-            bail!("invalid geo coordinates [{lat}, {lon}] for persona {}", p.id);
+            bail!(
+                "invalid geo coordinates [{lat}, {lon}] for persona {}",
+                p.id
+            );
         }
         if let Some(cf) = p.device.color_filter.as_deref()
             && !cf.is_empty()
@@ -191,10 +194,7 @@ pub fn build_matrix(
         let geo = p.geo.unwrap_or([48.8566, 2.3522]);
         let mut row = Map::new();
         row.insert("persona".into(), json!(p.id));
-        row.insert(
-            "theme".into(),
-            json!(d.theme.as_deref().unwrap_or("light")),
-        );
+        row.insert("theme".into(), json!(d.theme.as_deref().unwrap_or("light")));
         row.insert(
             "locale".into(),
             json!(p.locale.as_deref().unwrap_or("en-US")),

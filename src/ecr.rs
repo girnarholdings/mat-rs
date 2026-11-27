@@ -377,18 +377,16 @@ pub fn target_at(
     }
 
     if width > 0 && height > 0 {
-        return (Some(json!({ "point": percent(x, y, width, height) })), None, None);
+        return (
+            Some(json!({ "point": percent(x, y, width, height) })),
+            None,
+            None,
+        );
     }
     (None, None, None)
 }
 
-fn end_of(
-    nodes: &[UiNode],
-    bounds: Option<[i32; 4]>,
-    x: i32,
-    y: i32,
-    rtl: bool,
-) -> Option<String> {
+fn end_of(nodes: &[UiNode], bounds: Option<[i32; 4]>, x: i32, y: i32, rtl: bool) -> Option<String> {
     let b = bounds?;
     if b[2] <= b[0] || b[3] <= b[1] {
         return None;
@@ -433,7 +431,9 @@ fn ends_of(
     let start = percent(x1, y1, width, height);
     let stop = percent(x2, y2, width, height);
     let parse_pt = |pt: &str| -> (i32, i32) {
-        let mut it = pt.split(',').map(|p| p.trim_end_matches('%').parse().unwrap_or(0));
+        let mut it = pt
+            .split(',')
+            .map(|p| p.trim_end_matches('%').parse().unwrap_or(0));
         (it.next().unwrap_or(0), it.next().unwrap_or(0))
     };
     let (a1, b1) = parse_pt(&start);
@@ -511,8 +511,10 @@ fn text_typed_with_adb(fields: &[&str]) -> String {
     }
     let raw = fields[1..].join(" ");
     let sources_pat = SOURCES.join("|");
-    let re = Regex::new(&format!(r"(?s)\binput\s+(?:(?:{sources_pat})\s+)?text\s+(.*)$"))
-        .expect("valid regex");
+    let re = Regex::new(&format!(
+        r"(?s)\binput\s+(?:(?:{sources_pat})\s+)?text\s+(.*)$"
+    ))
+    .expect("valid regex");
     let mut text = re
         .captures(&raw)
         .and_then(|c| c.get(1))
@@ -525,9 +527,7 @@ fn text_typed_with_adb(fields: &[&str]) -> String {
         text = text[1..text.len() - 1].to_string();
     }
     let unescape = Regex::new(r"\\(.)").expect("valid regex");
-    unescape
-        .replace_all(&text, "$1")
-        .replace("%s", " ")
+    unescape.replace_all(&text, "$1").replace("%s", " ")
 }
 
 struct TraceState {
@@ -724,7 +724,12 @@ pub fn build_trace(
 
                 if launch.as_deref() == Some("launch") {
                     if st.front.as_deref() != Some(app_id) {
-                        st.add_step(json!({ "kind": "launchApp", "appId": app_id }), None, None, None);
+                        st.add_step(
+                            json!({ "kind": "launchApp", "appId": app_id }),
+                            None,
+                            None,
+                            None,
+                        );
                         st.front = Some(app_id.to_string());
                     }
                 } else if launch.is_some() {
@@ -821,10 +826,7 @@ pub fn build_trace(
                             if let Some(last) = st.steps.last_mut()
                                 && let Some(obj) = last.action.as_object_mut()
                             {
-                                let n = obj
-                                    .get("characters")
-                                    .and_then(Value::as_u64)
-                                    .unwrap_or(0);
+                                let n = obj.get("characters").and_then(Value::as_u64).unwrap_or(0);
                                 obj.insert("characters".into(), json!(n + 1));
                             }
                         } else if key_name(key) == Some("Backspace") && st.at_end.is_some() {
@@ -843,12 +845,7 @@ pub fn build_trace(
                             shown = false;
                             st.add_step(json!({ "kind": "hideKeyboard" }), None, None, None);
                         } else if let Some(kn) = key_name(key) {
-                            st.add_step(
-                                json!({ "kind": "pressKey", "key": kn }),
-                                None,
-                                None,
-                                None,
-                            );
+                            st.add_step(json!({ "kind": "pressKey", "key": kn }), None, None, None);
                         }
                     }
                 } else if args.first().map(String::as_str) == Some("text") {
@@ -942,8 +939,10 @@ pub fn build_trace(
         provenance: Some(Value::Object(prov)),
     };
 
-    let params_values: BTreeMap<String, String> =
-        values.into_iter().map(|(text, name)| (name, text)).collect();
+    let params_values: BTreeMap<String, String> = values
+        .into_iter()
+        .map(|(text, name)| (name, text))
+        .collect();
 
     BuiltTrace {
         trace,
@@ -955,7 +954,10 @@ pub fn build_trace(
 /// Validates an ECR trace structure before compiling to Maestro.
 pub fn validate_trace(trace: &EcrTrace) -> Result<()> {
     if trace.schema != "ecr.trace/0" {
-        bail!("unsupported trace schema: {:?} (expected \"ecr.trace/0\")", trace.schema);
+        bail!(
+            "unsupported trace schema: {:?} (expected \"ecr.trace/0\")",
+            trace.schema
+        );
     }
     if trace.id.trim().is_empty() {
         bail!("trace id must not be empty");

@@ -14,9 +14,9 @@ use mat_rs::summarize::{render_markdown, summarize_run};
 
 #[derive(Parser)]
 #[command(
-    name = "mat",
+    name = "mat-rs",
     version,
-    about = "Lightweight Rust companion CLI for mobile-agent-testers"
+    about = "Fast single-binary Rust companion CLI for mobile-agent-testers"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -193,7 +193,8 @@ fn main() -> Result<()> {
             oaep_md,
         } => {
             let digest = OaepDigest::parse(&oaep_md)?;
-            let files = decrypt_and_extract_artifact(&key_bin, &tgz_enc, &private_key, &out, digest)?;
+            let files =
+                decrypt_and_extract_artifact(&key_bin, &tgz_enc, &private_key, &out, digest)?;
             println!("Extracted {} files into {}", files.len(), out.display());
         }
         Commands::Summarize {

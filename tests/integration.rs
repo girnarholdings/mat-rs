@@ -99,9 +99,7 @@ fn crypto_roundtrip_rsa_oaep_and_openssl_aes256_cbc() {
     let tgz_enc_path = tmp.path().join("anna.tgz.enc");
     let out_dir = tmp.path().join("extracted");
 
-    let pem = priv_key
-        .to_pkcs8_pem(rsa::pkcs8::LineEnding::LF)
-        .unwrap();
+    let pem = priv_key.to_pkcs8_pem(rsa::pkcs8::LineEnding::LF).unwrap();
     fs::write(&priv_pem_path, pem.as_bytes()).unwrap();
     fs::write(&key_bin_path, &wrapped_sha1).unwrap();
     fs::write(&tgz_enc_path, &enc_tgz).unwrap();
@@ -204,7 +202,10 @@ fn ecr_actions_xml_to_trace_and_maestro_yaml() {
         Some("claude-sonnet-4-6"),
     );
     assert!(built.skipped.is_empty());
-    assert_eq!(built.params_values.get("TEXT_1").map(String::as_str), Some("Anna"));
+    assert_eq!(
+        built.params_values.get("TEXT_1").map(String::as_str),
+        Some("Anna")
+    );
     // launchApp + tapOn(Name) + eraseText + inputText + hideKeyboard + tapOn(Continue) + swipe
     assert_eq!(built.trace.steps.len(), 7);
     assert_eq!(built.trace.steps[1].action["kind"], "tapOn");
@@ -335,6 +336,18 @@ fn dashboard_server_binds_loopback_and_protects_secrets() {
     let root = http_get("GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
     assert!(root.contains("200 OK"));
     assert!(root.contains("<html>ok</html>"));
+
+    // GET /favicon.svg and /favicon.ico
+    let favicon_svg =
+        http_get("GET /favicon.svg HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
+    assert!(favicon_svg.contains("200 OK"));
+    assert!(favicon_svg.contains("image/svg+xml"));
+    assert!(favicon_svg.contains("<svg"));
+
+    let favicon_ico =
+        http_get("GET /favicon.ico HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");
+    assert!(favicon_ico.contains("200 OK"));
+    assert!(favicon_ico.contains("image/svg+xml"));
 
     // GET /api/run must NOT leak trace.params.json
     let api_run = http_get("GET /api/run HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n");

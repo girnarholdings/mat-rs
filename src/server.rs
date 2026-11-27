@@ -13,6 +13,7 @@ use url::Url;
 use crate::ecr::{EcrTrace, validate_trace};
 
 const NOTES_SCHEMA: &str = "mobile-agent-testers.notes/0";
+const FAVICON_SVG: &str = include_str!("../assets/favicon.svg");
 
 #[derive(Debug, Clone)]
 pub struct ServerConfig {
@@ -134,9 +135,7 @@ fn json_response(status: u16, body: &Value) -> Response<std::io::Cursor<Vec<u8>>
     let bytes = serde_json::to_vec(body).unwrap_or_else(|_| b"{}".to_vec());
     Response::from_data(bytes)
         .with_status_code(StatusCode(status))
-        .with_header(
-            Header::from_bytes("Content-Type", "application/json; charset=utf-8").unwrap(),
-        )
+        .with_header(Header::from_bytes("Content-Type", "application/json; charset=utf-8").unwrap())
         .with_header(Header::from_bytes("Cache-Control", "no-store").unwrap())
         .with_header(Header::from_bytes("X-Content-Type-Options", "nosniff").unwrap())
 }
@@ -179,6 +178,14 @@ fn handle_request(mut req: Request, state: &Arc<Mutex<DashboardState>>) {
     let (path, query) = parse_query(req.url());
     match req.method() {
         Method::Get => {
+            if path == "/favicon.svg" || path == "/favicon.ico" {
+                let _ = req.respond(bytes_response(
+                    200,
+                    FAVICON_SVG.as_bytes().to_vec(),
+                    "image/svg+xml; charset=utf-8",
+                ));
+                return;
+            }
             let static_file = match path.as_str() {
                 "/" => Some(("index.html", "text/html; charset=utf-8")),
                 "/app.js" => Some(("app.js", "text/javascript; charset=utf-8")),
@@ -194,7 +201,8 @@ fn handle_request(mut req: Request, state: &Arc<Mutex<DashboardState>>) {
                         let _ = req.respond(bytes_response(200, bytes, ctype));
                     }
                     Err(_) => {
-                        let _ = req.respond(json_response(404, &json!({"error": "asset not found"})));
+                        let _ =
+                            req.respond(json_response(404, &json!({"error": "asset not found"})));
                     }
                 }
                 return;
@@ -358,10 +366,7 @@ pub fn start_server(cfg: &ServerConfig) -> Result<(SocketAddr, Arc<Server>)> {
     let addr = cfg.bind_addr()?;
     let server = Server::http(addr)
         .map_err(|e| anyhow::anyhow!("failed to bind dashboard server on {addr}: {e}"))?;
-    let actual_addr = server
-        .server_addr()
-        .to_ip()
-        .unwrap_or(addr);
+    let actual_addr = server.server_addr().to_ip().unwrap_or(addr);
     Ok((actual_addr, Arc::new(server)))
 }
 
