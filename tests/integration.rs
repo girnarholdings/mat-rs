@@ -28,6 +28,10 @@ const UPSTREAM_TRACE: &str =
 #[test]
 fn parses_real_upstream_personas_and_builds_matrices() {
     let path = Path::new(UPSTREAM_PERSONAS);
+    if !path.exists() {
+        eprintln!("skipping: local upstream fixture {UPSTREAM_PERSONAS} not present");
+        return;
+    }
     let personas = load_personas(path).expect("should parse upstream personas.json");
     assert_eq!(personas.len(), 24);
 
@@ -229,6 +233,10 @@ fn ecr_actions_xml_to_trace_and_maestro_yaml() {
 
 #[test]
 fn compiles_real_upstream_ecr_trace_to_maestro() {
+    if !Path::new(UPSTREAM_TRACE).exists() {
+        eprintln!("skipping: local upstream fixture {UPSTREAM_TRACE} not present");
+        return;
+    }
     let raw = fs::read_to_string(UPSTREAM_TRACE).expect("read upstream trace");
     let trace: EcrTrace = serde_json::from_str(&raw).expect("parse upstream trace");
     validate_trace(&trace).expect("upstream trace should be valid");
